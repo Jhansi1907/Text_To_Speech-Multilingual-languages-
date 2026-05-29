@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multilingual Text to Speech</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        input, select {
+            padding: 10px;
+            width: 300px;
+            margin: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        #downloadBtn {
+            display: inline-block;
+            margin-top: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        #downloadBtn:hover {
+            text-decoration: underline;
+        }
+
+        .dark {
+            background: #111;
+            color: #fff;
+        }
+
+        .dark input, .dark select {
+            background: #222;
+            color: white;
+        }
+
+        .dark button {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🎤 Multilingual Text to Speech</h2>
+<p>🌍 Convert text into speech in multiple languages</p>
+
+<button onclick="toggleTheme()">🌙 Toggle Theme</button>
+
+<br>
+
+<input type="text" id="text" placeholder="Enter text here">
+
+<p id="count">0 characters</p>
+
+<br>
+
+<select id="lang">
+    <option value="en">🇺🇸 English</option>
+    <option value="hi">🇮🇳 Hindi</option>
+    <option value="te">🇮🇳 Telugu</option>
+    <option value="ta">🇮🇳 Tamil</option>
+    <option value="kn">🇮🇳 Kannada</option>
+</select>
+
+<br>
+
+<button onclick="generateSpeech()">Speak</button>
+<button onclick="copyText()">📋 Copy</button>
+<button onclick="clearText()">❌ Clear</button>
+
+<br>
+
+<p id="loading" style="display:none;">🔄 Generating voice...</p>
+
+<a id="downloadBtn" target="_blank">🔊 Open Audio</a>
+
+<script>
+
+// Load saved text
+window.onload = function() {
+    document.getElementById("text").value =
+        localStorage.getItem("lastText") || "";
+};
+
+// Save text
+document.getElementById("text").addEventListener("input", function() {
+    document.getElementById("count").innerText =
+        this.value.length + " characters";
+
+    localStorage.setItem("lastText", this.value);
+});
+
+// Enter key shortcut
+document.getElementById("text").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        generateSpeech();
+    }
+});
+
+// Dark mode
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+}
+
+// Copy
+function copyText() {
+    const text = document.getElementById("text");
+    text.select();
+    document.execCommand("copy");
+    alert("Copied!");
+}
+
+// Clear
+function clearText() {
+    document.getElementById("text").value = "";
+    document.getElementById("count").innerText = "0 characters";
+}
+
+// Main function
+function generateSpeech() {
+    const text = document.getElementById("text").value.trim();
+    const lang = document.getElementById("lang").value;
+
+    if (!text) {
+        alert("Enter text");
+        return;
+    }
+
+    const url = "http://127.0.0.1:8000/speak?text="
+        + encodeURIComponent(text)
+        + "&lang=" + lang
+        + "&t=" + Date.now();
+
+    document.getElementById("loading").style.display = "block";
+
+    // Open automatically
+    window.open(url, "_blank");
+
+    // Also keep button
+    document.getElementById("downloadBtn").href = url;
+
+    setTimeout(() => {
+        document.getElementById("loading").style.display = "none";
+    }, 2000);
+}
+
+</script>
+
+</body>
+</html>

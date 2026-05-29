@@ -1,0 +1,6 @@
+tts_env/
+Backend/tts_env/
+frontend/node_modules/
+__pycache__/
+*.pyc
+.env
